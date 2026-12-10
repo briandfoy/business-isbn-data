@@ -1,0 +1,79 @@
+#!/usr/bin/env perl
+use v5.10;
+use strict;
+use warnings;
+
+use ExtUtils::MakeMaker;
+use File::Spec::Functions qw(catfile);
+
+my $module_file = catfile( qw(lib Business ISBN Data.pm) );
+die "Could not find <$module_file>. Run this from the top of the repo.\n"
+	unless -e $module_file;
+
+chomp( my $branch = `git rev-parse --abbrev-ref HEAD` );
+die "Could not get the current branch. Stopping.\n" if $?;
+die "You are on <$branch>, not <master>. Stopping.\n"
+	unless $branch eq 'master';
+
+my $status = `git status --porcelain`;
+die "Could not get the git status. Stopping.\n" if $?;
+die "The working tree is not clean. Stopping.\n$status"
+	if length $status;
+
+system( qw(git pull --all --ff-only) ) == 0
+	or die "git pull failed. Stopping.\n";
+
+my $version = MM->parse_version( $module_file );
+my( $y, $m, $d ) = $version =~ /\A(\d{4})(\d{2})(\d{2})\./
+	or die "Could not get a date from version <$version>\n";
+
+system( 'release', '-c', "* data update for $y-$m-$d" ) == 0
+	or die "release failed. Stopping.\n";
+
+__END__
+
+=encoding utf8
+
+=head1 NAME
+
+release-data-update - release a routine RangeMessage.xml data update
+
+=head1 SYNOPSIS
+
+	% util/release-data-update
+
+=head1 DESCRIPTION
+
+This program releases a basic data update for L<Business::ISBN::Data>.
+Run it from the top of the repo. If it can't find
+F<lib/Business/ISBN/Data.pm> from there, it complains and stops.
+
+It does these steps, and it stops at the first one that fails:
+
+=over 4
+
+=item * Checks that the current branch is F<master>
+
+=item * Checks that the working tree has no uncommitted changes
+
+=item * Runs C<git pull --all --ff-only>, so a pull that needs a
+merge stops the release
+
+=item * Reads C<$VERSION> from F<lib/Business/ISBN/Data.pm> and turns
+its date part (C<YYYYMMDD.NNN>) into C<YYYY-MM-DD>
+
+=item * Runs C<release -c '* data update for YYYY-MM-DD'>
+
+=back
+
+=head1 AUTHOR
+
+brian d foy
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright © 2026, brian d foy. All rights reserved.
+
+You may redistribute this under the terms of the Artistic License 2.0.
+
+=cut
