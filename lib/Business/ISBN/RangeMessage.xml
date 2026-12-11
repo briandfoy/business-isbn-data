@@ -17,8 +17,8 @@
 ]>
 <ISBNRangeMessage>
   <MessageSource>International ISBN Agency</MessageSource>
-  <MessageSerialNumber>d47a7ee8-a93d-4669-aa0a-4a4ab761c438</MessageSerialNumber>
-  <MessageDate>Thu, 10 Dec 2026 18:52:35 UTC</MessageDate>
+  <MessageSerialNumber>065f4a32-3bb2-4689-9caa-6df2a79d24f7</MessageSerialNumber>
+  <MessageDate>Fri, 11 Dec 2026 20:02:55 UTC</MessageDate>
   <EAN.UCCPrefixes>
     <EAN.UCC>
       <Prefix>978</Prefix>
@@ -1941,15 +1941,15 @@
           <Length>0</Length>
         </Rule>
         <Rule>
-          <Range>5000000-5399999</Range>
+          <Range>5000000-5499999</Range>
           <Length>2</Length>
         </Rule>
         <Rule>
-          <Range>5400000-9799999</Range>
+          <Range>5500000-9699999</Range>
           <Length>0</Length>
         </Rule>
         <Rule>
-          <Range>9800000-9999999</Range>
+          <Range>9700000-9999999</Range>
           <Length>3</Length>
         </Rule>
       </Rules>
