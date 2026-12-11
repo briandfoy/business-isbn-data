@@ -12,16 +12,33 @@ die "Could not find <$module_file>. Run this from the top of the repo.\n"
 
 chomp( my $branch = `git rev-parse --abbrev-ref HEAD` );
 die "Could not get the current branch. Stopping.\n" if $?;
-die "You are on <$branch>, not <master>. Stopping.\n"
-	unless $branch eq 'master';
+
+chomp( my $remote = `git config branch.$branch.remote` );
+$remote = 'origin' unless length $remote;
+
+chomp( my $default = `git symbolic-ref --short refs/remotes/$remote/HEAD` );
+die "Could not get the default branch for <$remote>. Try "
+	. "<git remote set-head $remote --auto>. Stopping.\n" if $?;
+$default =~ s{\A\Q$remote\E/}{};
+
+die "You are on <$branch>, not <$default>. Stopping.\n"
+	unless $branch eq $default;
 
 my $status = `git status --porcelain`;
 die "Could not get the git status. Stopping.\n" if $?;
 die "The working tree is not clean. Stopping.\n$status"
 	if length $status;
 
-system( qw(git pull --all --ff-only) ) == 0
+chomp( my $before = `git rev-parse HEAD` );
+die "Could not get the current commit. Stopping.\n" if $?;
+
+system( qw(git pull --ff-only), $remote, $default ) == 0
 	or die "git pull failed. Stopping.\n";
+
+chomp( my $after = `git rev-parse HEAD` );
+die "Could not get the current commit. Stopping.\n" if $?;
+die "Local <$default> is the same as <$remote/$default>. Stopping.\n"
+	if $before eq $after;
 
 my $version = MM->parse_version( $module_file );
 my( $y, $m, $d ) = $version =~ /\A(\d{4})(\d{2})(\d{2})\./
@@ -52,12 +69,22 @@ It does these steps, and it stops at the first one that fails:
 
 =over 4
 
-=item * Checks that the current branch is F<master>
+=item * Gets the default remote, the C<branch.BRANCH.remote> setting
+for the current branch, or F<origin> if that isn't set
+
+=item * Gets the default branch of that remote from
+F<refs/remotes/REMOTE/HEAD>
+
+=item * Checks that the current branch is that default branch
 
 =item * Checks that the working tree has no uncommitted changes
 
-=item * Runs C<git pull --all --ff-only>, so a pull that needs a
+=item * Runs C<git pull --ff-only REMOTE BRANCH> with the default
+remote and its default branch, so a pull that needs a
 merge stops the release
+
+=item * Stops if the pull brought in nothing new, since that means the
+local branch was already the same as the remote one
 
 =item * Reads C<$VERSION> from F<lib/Business/ISBN/Data.pm> and turns
 its date part (C<YYYYMMDD.NNN>) into C<YYYY-MM-DD>
