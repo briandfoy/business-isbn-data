@@ -89,6 +89,19 @@ You are probably also interested in the module that uses it:
 If you have something to add, create a fork on Github and send a
 pull request.
 
+Work happens B<only> in the GitHub repository. These other
+repositories are backups that exist only for redundancy:
+
+=over 4
+
+=item * L<https://bitbucket.org/perl-isbn/business-isbn-data>
+
+=item * L<https://codeberg.org/briandfoy/business-isbn-data>
+
+=item * L<https://gitlab.com/briandfoy/business-isbn-data>
+
+=back
+
 =head1 AUTHOR
 
 brian d foy, C<< <briandfoy@pobox.com> >>
